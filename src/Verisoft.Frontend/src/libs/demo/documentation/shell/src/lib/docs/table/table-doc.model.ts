@@ -15,6 +15,7 @@ import {
   GovCzTableSelectableExampleComponent,
   GovCzTableSortExampleComponent,
   GovCzTableDefaultSortExampleComponent,
+  GovCzTableFrozenColumnsExampleComponent,
   GovCzTableTemplateExampleComponent,
   PrimengTableActionButtonsExampleComponent,
   PrimengTableBasicExampleComponent,
@@ -28,6 +29,7 @@ import {
   PrimengTableSelectableExampleComponent,
   PrimengTableSortExampleComponent,
   PrimengTableDefaultSortExampleComponent,
+  PrimengTableFrozenColumnsExampleComponent,
   PrimengTableTemplateExampleComponent,
 } from './examples';
 
@@ -108,6 +110,14 @@ export function getDocumentation(
           `
           )
           .addCodeComponent(isPrimeng ? PrimengTableDefaultSortExampleComponent : GovCzTableDefaultSortExampleComponent)
+      )
+      .addSection((s) =>
+        s
+          .title('Frozen columns')
+          .addText(
+            `A column with the frozen property stays visible while the table is scrolled horizontally. It applies to the header and all rows. The property can be defined either in the columns model, in the column builder (frozen(true)) or directly on the v-table-column and v-feature-list-column directives ([frozen]="true"). Frozen columns should be the first columns of the table and their total width should stay smaller than the width of the table, otherwise there is no space left for scrolling.`
+          )
+          .addCodeComponent(isPrimeng ? PrimengTableFrozenColumnsExampleComponent : GovCzTableFrozenColumnsExampleComponent)
       )
       .addSection((s) =>
         s

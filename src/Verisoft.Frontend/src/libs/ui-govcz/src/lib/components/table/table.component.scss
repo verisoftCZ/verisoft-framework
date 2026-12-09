@@ -40,6 +40,12 @@
   width: 100%;
 }
 
+.v-table__table th.v-frozen-column,
+.v-table__table td.v-frozen-column {
+  position: sticky;
+  z-index: 1;
+}
+
 .v-table__paginator {
   background-color: var(--background-neutral-white);
   justify-content: end;

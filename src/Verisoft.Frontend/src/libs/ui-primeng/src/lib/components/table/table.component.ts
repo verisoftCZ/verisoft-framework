@@ -164,6 +164,10 @@ export class TableComponent<T>
 
   tableColumns: ColumnModel<T>[] = [];
 
+  get hasFrozenColumns(): boolean {
+    return this.scrollable && this.tableColumns.some((x) => x.frozen);
+  }
+
   tableRows: RowModel<T>[] = [];
 
   tableSelection: RowModel<T>[] | RowModel<T> | undefined;

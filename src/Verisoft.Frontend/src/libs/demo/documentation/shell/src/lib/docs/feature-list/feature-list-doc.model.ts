@@ -2,7 +2,7 @@ import {
   DocumentationBuilderService,
   DocumentationItem,
 } from '@verisoft/demo-documentation-ui';
-import { GovCzFeatureListAutobindExampleComponent, GovCzFeatureListBasicExampleComponent, GovCzFeatureListServerExampleComponent, GovCzFeatureListTemplateExampleComponent, PrimengFeatureListAutobindExampleComponent, PrimengFeatureListBasicExampleComponent, PrimengFeatureListServerExampleComponent, PrimengFeatureListTemplateExampleComponent } from './examples';
+import { GovCzFeatureListAutobindExampleComponent, GovCzFeatureListFrozenColumnsExampleComponent, PrimengFeatureListFrozenColumnsExampleComponent, GovCzFeatureListBasicExampleComponent, GovCzFeatureListServerExampleComponent, GovCzFeatureListTemplateExampleComponent, PrimengFeatureListAutobindExampleComponent, PrimengFeatureListBasicExampleComponent, PrimengFeatureListServerExampleComponent, PrimengFeatureListTemplateExampleComponent } from './examples';
 
 export function getDocumentation(
   builder: DocumentationBuilderService, isPrimeng?: boolean
@@ -29,6 +29,13 @@ export function getDocumentation(
             'The Feature List component allows you to configure its behavior and display by specifying various attributes in the template. You can customize the table to include features such as filtering, adding, downloading, and deleting by setting the corresponding properties.'
           )
           .addCodeComponent(isPrimeng ? PrimengFeatureListTemplateExampleComponent : GovCzFeatureListTemplateExampleComponent)
+      )
+      .addSection((s) =>
+          s.title('Frozen columns')
+          .addText(
+            'Columns marked with [frozen]="true" stay visible while the list is scrolled horizontally. Frozen columns should be the first columns and their total width should stay smaller than the width of the table.'
+          )
+          .addCodeComponent(isPrimeng ? PrimengFeatureListFrozenColumnsExampleComponent : GovCzFeatureListFrozenColumnsExampleComponent)
       )
       .addSection((s) =>
           s.title('Server data source')

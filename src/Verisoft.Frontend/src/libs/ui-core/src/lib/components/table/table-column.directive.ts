@@ -50,6 +50,8 @@ export class TableColumnDirective<T> implements ColumnProvider<T> {
 
   @Input() visible = true;
 
+  @Input() frozen = false;
+
   getDefinition(): ColumnDefinition<T> {
     return {
       id: this.id,
@@ -67,6 +69,7 @@ export class TableColumnDirective<T> implements ColumnProvider<T> {
       textAlign: this.textAlign,
       forceVisibility: this.forceVisibility,
       visible: this.visible,
+      frozen: this.frozen,
     };
   }
 }
