@@ -34,13 +34,15 @@
     <ng-template pTemplate="header">
       <tr>
         @if (selectionMode === 'multiple') {
-          <th>
+          <th pFrozenColumn [frozen]="hasFrozenColumns">
             <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
           </th>
           } @for (column of tableColumns; track column; let index = $index) {
           @if (column.sortable) {
             <th
               pResizableColumn
+              pFrozenColumn
+              [frozen]="scrollable && column.frozen"
               [pSortableColumn]="'row.' + column.id"
               [style.width]="column.width"
               [class]="column.headerClass ?? column.columnClass"
@@ -52,6 +54,8 @@
           @if (!column.sortable) {
             <th
               pResizableColumn
+              pFrozenColumn
+              [frozen]="scrollable && column.frozen"
               [class.v-auto-cell]="column.template"
               [style.width]="column.width"
               [class]="column.headerClass ?? column.columnClass"
@@ -73,12 +77,14 @@
         (mousedown)="onRowMouseDown(row, $event)"
         >
         @if (selectionMode === 'multiple'){
-          <td>
+          <td pFrozenColumn [frozen]="hasFrozenColumns">
             <p-tableCheckbox [value]="row"></p-tableCheckbox>
           </td>
         }
         @for (cd of tableColumns; track cd; let index = $index) {
           <td
+            pFrozenColumn
+            [frozen]="scrollable && cd.frozen"
             [class]="cd.columnClass!"
             [class.v-auto-cell]="cd.template"
             >

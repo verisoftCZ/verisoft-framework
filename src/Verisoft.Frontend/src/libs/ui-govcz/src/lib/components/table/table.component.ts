@@ -34,6 +34,7 @@ import {
   ColumnDefinition,
   ColumnModel,
   ColumnProvider,
+  FrozenColumnsDirective,
   createRowDetailUrl,
   hasRowDetailRoute,
   navigateToRowDetail,
@@ -66,6 +67,7 @@ import { getNextSortDirection } from './table.model';
         GovSizePipe,
         LoaderComponent,
         TablePaginationInfoComponent,
+        FrozenColumnsDirective,
     ],
     templateUrl: './table.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -146,6 +148,12 @@ export class TableComponent<T>
 
   get govPageSize() {
     return this.pageSize.toString();
+  }
+
+  get hasFrozenColumns(): boolean {
+    return this.tableColumns.some(
+      (x) => x.frozen && x.visible && x.forceVisibility !== 'hidden'
+    );
   }
 
   get tableRowView(): RowModel<T>[] {

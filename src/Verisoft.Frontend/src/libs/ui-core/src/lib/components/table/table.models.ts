@@ -109,6 +109,7 @@ export interface ColumnDefinition<T, _KEY = keyof T> {
   width?: string | number;
   forceVisibility?: ColumnVisibilityType;
   visible?: boolean;
+  frozen?: boolean;
 }
 
 export function LinkRenderer<T>(text: string, href: string) {
@@ -157,6 +158,7 @@ export class ColumnModel<T> {
   width: string | undefined;
   forceVisibility: ColumnVisibilityType = ColumnVisibility.default;
   visible = true;
+  frozen = false;
 
   constructor(readonly configuration: ColumnDefinition<T>) {
     this.id = this.configuration.id;
@@ -246,6 +248,10 @@ export class ColumnModel<T> {
 
     if (this.configuration.visible !== undefined) {
       this.visible = this.configuration.visible;
+    }
+
+    if (this.configuration.frozen !== undefined) {
+      this.frozen = this.configuration.frozen;
     }
   }
 }

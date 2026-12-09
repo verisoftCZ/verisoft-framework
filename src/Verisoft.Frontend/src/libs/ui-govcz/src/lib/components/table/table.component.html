@@ -27,14 +27,15 @@
 <div
   class=" v-table gov-table"
   [attr.size]="size | govSize"
+  vFrozenColumns
 >
   <table class="v-table__table">
     <thead class="v-table__head">
       <tr class="v-table__header">
         @if (this.rowDetailTemplate) {
-          <th></th>
+          <th [class.v-frozen-column]="hasFrozenColumns"></th>
         } @if (selectionMode === 'multiple') {
-        <th scope="col">
+        <th scope="col" [class.v-frozen-column]="hasFrozenColumns">
           <gov-form-checkbox
             [checked]="allSelected"
             (gov-change)="toggleAll($event)"
@@ -47,6 +48,7 @@
           scope="col"
           [style]="{'text-align': column.textAlign}"
           [class]="column.headerClass ?? column.columnClass"
+          [class.v-frozen-column]="column.frozen"
         >
           <span
             class="gov-table--fit-width"
@@ -77,7 +79,7 @@
         (mousedown)="navigateNewWindow(data, $event)"
       >
         @if (this.rowDetailTemplate) {
-        <td>
+        <td [class.v-frozen-column]="hasFrozenColumns">
           <gov-button
             [size]="size | govSize"
             color="primary"
@@ -92,7 +94,10 @@
           </gov-button>
         </td>
         } @if (selectionMode === 'multiple') {
-        <td class="gov-table--fit-content gov-table--border-right">
+        <td
+          class="gov-table--fit-content gov-table--border-right"
+          [class.v-frozen-column]="hasFrozenColumns"
+        >
           <gov-form-checkbox
             no-label
             [checked]="data.selected"
@@ -107,6 +112,7 @@
           [style]="{'text-align': column.textAlign}"
           [class]="column.columnClass!"
           [class.v-auto-cell]="column.template"
+          [class.v-frozen-column]="column.frozen"
         >
           @if (column.template) {
           <ng-container

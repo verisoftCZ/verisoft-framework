@@ -37,6 +37,11 @@ export class ColumnConfiguration<TEntity> {
       return this;
     }
   
+    frozen(frozen: boolean): this {
+      this.column.frozen = frozen;
+      return this;
+    }
+  
     build(): ColumnDefinition<TEntity> {
       return this.column as ColumnDefinition<TEntity>;
     }

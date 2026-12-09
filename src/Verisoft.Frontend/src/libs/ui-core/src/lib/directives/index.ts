@@ -6,3 +6,4 @@ export * from './feature-list-filter-field.directive';
 export * from './feature-list-column.directive';
 export * from './filter-field.directive';
 export * from './date-input-filter.directive';
+export * from './frozen-columns.directive';

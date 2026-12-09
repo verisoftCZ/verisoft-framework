@@ -24,4 +24,6 @@ export * from './govcz/govcz-table-row-double-click-example.component';
 export * from './govcz/govcz-table-datasource-example-url.component';
 export * from './govcz/govcz-table-datasource-example-observable.component';
 export * from './govcz/govcz-table-builder-example.component';
+export * from './primeng/primeng-table-frozen-columns-example.component';
+export * from './govcz/govcz-table-frozen-columns-example.component';
 export * from './data'
