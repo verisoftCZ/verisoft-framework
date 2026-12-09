@@ -2,7 +2,7 @@
   "name": "@verisoft/ui-govcz",
   "version": "21.0.0",
   "peerDependencies": {
-    "@verisoft/security-core": "~21.0.0",
+    "@verisoft/security-core": "^21.0.0",
     "@verisoft/core": "^21.0.0",
     "@verisoft/ui-core": "^21.0.0",
     "@angular/core": "^21.1.0",
