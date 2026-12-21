@@ -6,6 +6,7 @@ using Verisoft.Core.Authentication;
 using Verisoft.Core.Common.Entities.Codebooks;
 using Verisoft.DemoApi.Common.Entities;
 using Verisoft.DemoApi.Common.Entities.CodebookRecords;
+using Verisoft.DemoApi.Common.Enums;
 using Verisoft.DemoApi.Data.EF.Context;
 
 namespace Verisoft.DemoApi.Host.InstallExtensions;
@@ -15,6 +16,7 @@ public static class SeedDataExtensions
     private const string SeedDataEnabledKey = "SeedData:Enabled";
     private const string SeededUserApiKey = "XXX";
     private const string AccessibilityStringValue = "Public";
+    private const string ServiceAccountClientMarker = "demo-import-service-disposable";
 
     private static readonly (string FirstName, string Surname)[] SeedUserNames =
     [
@@ -122,6 +124,24 @@ public static class SeedDataExtensions
             logger.LogInformation("Seeded {Count} demo users.", SeedUserNames.Length);
         }
 
+        foreach (var username in new[] { "admin", "editor", "reader" })
+        {
+            var email = $"{username}@verisoft-demo.test";
+            if (!dbContext.User.Any(x => x.Email == email))
+            {
+                dbContext.User.Add(new UserEntity
+                {
+                    FirstName = username,
+                    Surname = "Demo",
+                    Email = email,
+                    ApiKey = $"seed-{Guid.NewGuid():N}",
+                    PasswordHash = "external-keycloak",
+                    Salt = "external-keycloak",
+                });
+            }
+        }
+
+        dbContext.Commit();
         var client = dbContext.Client.FirstOrDefault();
         if (client is null)
         {
@@ -134,6 +154,24 @@ public static class SeedDataExtensions
             dbContext.Client.Add(client);
             dbContext.Commit();
             logger.LogInformation("Seeded one client row.");
+        }
+
+        // Keep service-account updates isolated from existing clients and document fixtures.
+        if (!dbContext.Client.Any(x => x.AccountingSystemClientId == ServiceAccountClientMarker))
+        {
+            dbContext.Client.Add(new ClientEntity
+            {
+                Name = "Service account disposable demo",
+                AccountingSystemClientId = ServiceAccountClientMarker,
+                Representative = "Demo import service",
+                TradeId = ServiceAccountClientMarker,
+                VatId = "CZ00000000",
+                TaxDomicile = Countries.CZE,
+                Description = "Disposable fixture for service-account demo updates.",
+            });
+
+            dbContext.Commit();
+            logger.LogInformation("Seeded disposable service-account client '{Marker}'.", ServiceAccountClientMarker);
         }
 
         if (!dbContext.Document.Any())

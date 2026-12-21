@@ -14,6 +14,7 @@ nepřevádí.
 - [Controllery](backend/02-API/Controllery.md)
 - [Validace](backend/02-API/Validace.md)
 - [Autentizace a autorizace](backend/02-API/Autentizace-a-autorizace.md)
+- [Servisní účty a offline ověřování](backend/02-API/Servisni-ucty-a-offline-overovani.md)
 - [Číselníky](backend/02-API/Číselníky.md)
 - [Databáze a EF Core](backend/03-Data/Databaze.md)
 - [Auditování](backend/03-Data/Auditovani.md)
@@ -31,13 +32,17 @@ nepřevádí.
 - [Reporty](backend/05-Dokumenty/reporty.md)
 - [CI/CD a deployment](backend/04-Infrastruktura/Kontejnerizace-a-lokální-prostředí/Build-&-deploy.md)
 
-## Lokální backend
+## Lokální Demo a Keycloak
 
 Z kořene repozitáře lze spustit integrované prostředí:
 
 ```powershell
 docker compose up --build
 ```
+
+Frontend otevřete na http://localhost:4200. Účty admin, editor a reader mají
+lokální heslo Demo1234!. Viz [lokální prostředí](backend/04-Infrastruktura/Kontejnerizace-a-lokální-prostředí.md)
+a [migrace autentizace](backend/02-API/Autentizace-a-autorizace.md).
 
 Pro samotné Demo API:
 

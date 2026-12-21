@@ -11,7 +11,7 @@ using Verisoft.DemoApi.Contracts.Models.User;
 
 namespace Verisoft.DemoApi.Host.Controllers.V2;
 
-[AllowAnonymous]
+[Authorize]
 [ApiController]
 [ApiVersion("2.0")]
 [Route("v{v:apiVersion}/[controller]")]

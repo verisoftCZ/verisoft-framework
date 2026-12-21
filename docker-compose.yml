@@ -5,6 +5,8 @@ services:
       context: ./src
       dockerfile: Verisoft.DemoApi/Verisoft.DemoApi.Host/Dockerfile
     depends_on:
+      keycloak:
+        condition: service_healthy
       db:
         condition: service_healthy
       rabbitmq:
@@ -13,6 +15,12 @@ services:
         condition: service_completed_successfully
       azurite:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--tries=1", "--timeout=4", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
     environment:
       - ASPNETCORE_ENVIRONMENT=DevelopmentDocker
       - KeyVault__Uri=https://keyvault:4997
@@ -21,10 +29,93 @@ services:
       - AzureAd__ClientId=demo-client
       - AzureAd__ClientSecret=demo-secret
       - AzureAd__AuthorityHost=https://keyvault:4997
+      - Keycloak__Authority=http://localhost:8080/realms/verisoft
+      - Keycloak__MetadataAddress=http://keycloak:8080/realms/verisoft/.well-known/openid-configuration
+      - Keycloak__Audience=demo-api
+      - Keycloak__RequireHttpsMetadata=false
       - SeedData__Enabled=true
       - MassTransit__Server__Url=rabbitmq://rabbitmq
       - MassTransit__Server__UserName=user
       - MassTransit__Server__Password=password
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: keycloak-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak-admin
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./deploy/keycloak/verisoft-realm.json:/opt/keycloak/data/import/verisoft-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/localhost/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  service-key-init:
+    image: alpine:3.20
+    command: ["sh", "/scripts/init_keys.sh"]
+    volumes:
+      - ./deploy/keycloak/init_keys.sh:/scripts/init_keys.sh:ro
+      - service-private-key:/private
+      - service-public-key:/public
+    restart: "no"
+
+  service-key-register:
+    image: python:3.12-alpine
+    command: ["python", "/scripts/register_service.py"]
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      service-key-init:
+        condition: service_completed_successfully
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN: keycloak-admin
+      KEYCLOAK_ADMIN_PASSWORD: keycloak-admin
+    volumes:
+      - ./deploy/keycloak/register_service.py:/scripts/register_service.py:ro
+      - ./deploy/keycloak/verisoft-realm.json:/scripts/verisoft-realm.json:ro
+      - service-public-key:/public:ro
+    restart: "no"
+
+  demo-worker:
+    build:
+      context: ./src
+      dockerfile: Verisoft.DemoApi/Verisoft.DemoApi.Worker/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+      service-key-register:
+        condition: service_completed_successfully
+    environment:
+      Keycloak__Authority: http://localhost:8080/realms/verisoft
+      Keycloak__ServiceAccounts__DemoApi__ClientId: demo-import-service
+      Keycloak__ServiceAccounts__DemoApi__TokenEndpoint: http://keycloak:8080/realms/verisoft/protocol/openid-connect/token
+      Keycloak__ServiceAccounts__DemoApi__AssertionAudience: http://localhost:8080/realms/verisoft
+      Keycloak__ServiceAccounts__DemoApi__PrivateKeyPath: /run/keys/private.pem
+      Keycloak__ServiceAccounts__DemoApi__KeyId: demo-import-key
+      Keycloak__ServiceAccounts__DemoApi__ApiBaseUrl: http://api/api/
+      Keycloak__ServiceAccounts__DemoApi__RequireHttps: "false"
+      Keycloak__ServiceAccounts__DemoApi__TokenRefreshBeforeExpiration: "30"
+    volumes:
+      - service-private-key:/run/keys:ro
+
+  demo-frontend:
+    build:
+      context: ./src/Verisoft.Frontend
+      dockerfile: Demo.Frontend/Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+      - keycloak
 
   codebookapi:
     image: ${DOCKER_REGISTRY:-}verisoft/verisoft_framework/codebookapi
@@ -150,7 +241,6 @@ services:
 
   rabbitmq:
       image: rabbitmq:management
-      container_name: rabbitmq
       ports:
         - 5672:5672  
         - 15672:15672
@@ -166,3 +256,5 @@ services:
 volumes:
   keyvault-certs:
   azurite-data:
+  service-private-key:
+  service-public-key:
