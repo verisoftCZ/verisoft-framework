@@ -56,7 +56,7 @@
               [type]="field[2]||'text'"
               [name]="field[0]"
               [value]="field[3]||''"
-              [required]="field[2]!=='optional'"
+              [required]="!field[4] && field[2]!=='optional'"
               [min]="field[0]==='offset'||field[0]==='numberOfEmployees'?0:1"
             />}
           </label>

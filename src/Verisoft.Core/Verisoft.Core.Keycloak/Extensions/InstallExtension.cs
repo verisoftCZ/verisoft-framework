@@ -40,6 +40,9 @@ public static class InstallExtension
             {
                 ValidateIssuer = true,
                 ValidIssuer = authority,
+                IssuerValidator = (value, _, _) => string.Equals(value, authority, StringComparison.Ordinal)
+                    ? value
+                    : throw new SecurityTokenInvalidIssuerException("Issuer does not match Keycloak authority."),
                 ValidateAudience = true,
                 ValidAudience = audience,
                 ValidateLifetime = true,

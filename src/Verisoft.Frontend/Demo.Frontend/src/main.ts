@@ -19,7 +19,14 @@ import Keycloak from 'keycloak-js';
 import { freshToken, isApi } from './auth';
 import { providePrimeNG } from 'primeng/config';
 import { ButtonComponent, VerisoftTheme } from '@verisoft/ui-primeng';
-import { Action, allowed, pages, requestFor, Version } from './actions';
+import {
+  Action,
+  allowed,
+  clientEdit,
+  pages,
+  requestFor,
+  Version,
+} from './actions';
 
 const session = new Keycloak({
   url: 'http://localhost:8080',
@@ -170,12 +177,19 @@ class Screen {
     this.busy.set(true);
     try {
       const data = new FormData(form);
-      const { method, url, body } = requestFor(
-        this.page,
-        this.version,
-        this.action,
-        data,
-      );
+      const {
+        method,
+        url,
+        body: input,
+      } = requestFor(this.page, this.version, this.action, data);
+      let body = input;
+      if (this.page.route === 'Client' && method === 'PUT') {
+        const current = await firstValueFrom(
+          this.http.get<Record<string, unknown>>(url, { timeout: 60000 }),
+        );
+        if (seq !== this.sequence) return;
+        body = clientEdit(current, input as object);
+      }
       const response = await firstValueFrom(
         this.http.request(method, url, {
           body,

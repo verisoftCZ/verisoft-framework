@@ -21,6 +21,7 @@ public class AuthenticationTests
 
     [TestCase("valid", true)]
     [TestCase("issuer", false)]
+    [TestCase("foreignDiscovery", false)]
     [TestCase("audience", false)]
     [TestCase("expired", false)]
     [TestCase("signature", false)]
@@ -35,7 +36,7 @@ public class AuthenticationTests
         services.AddVerisoftKeycloak(Configuration());
         services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
         {
-            var discovery = new OpenIdConnectConfiguration { Issuer = Issuer };
+            var discovery = new OpenIdConnectConfiguration { Issuer = scenario == "foreignDiscovery" ? "https://wrong.test" : Issuer };
             discovery.SigningKeys.Add(key);
             options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(discovery);
         });
@@ -49,7 +50,7 @@ public class AuthenticationTests
         if (scenario != "subject") claims.Add(new Claim("sub", "stable-id"));
         var signingKey = scenario == "signature" ? new RsaSecurityKey(otherRsa) { KeyId = "test" } : key;
         var token = new JwtSecurityToken(
-            scenario == "issuer" ? "https://wrong.test" : Issuer,
+            scenario is "issuer" or "foreignDiscovery" ? "https://wrong.test" : Issuer,
             scenario == "audience" ? "wrong" : "demo-api", claims,
             DateTime.UtcNow.AddMinutes(-10),
             scenario == "expired" ? DateTime.UtcNow.AddMinutes(-5) : DateTime.UtcNow.AddMinutes(5),

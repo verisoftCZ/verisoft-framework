@@ -4,6 +4,7 @@ export type Field = [
   label: string,
   type?: string,
   value?: string,
+  optional?: boolean,
 ];
 export interface Action {
   label: string;
@@ -100,11 +101,43 @@ export const pages: Page[] = [
       },
       detail,
       { ...create, fields: client },
-      { ...update, fields: [id, ...client] },
+      {
+        ...update,
+        fields: [
+          id,
+          ...client.map<Field>(([name, label, type]) => [
+            name,
+            label,
+            type,
+            undefined,
+            true,
+          ]),
+        ],
+      },
       remove,
       ...(v === 1
         ? [
-            { ...list, label: 'Historie', path: '/history' },
+            {
+              ...list,
+              label: 'Historie',
+              path: '/history',
+              fields: [
+                [
+                  'filter.historyQueryType',
+                  'Typ (AsOf, Between, ContainedIn)',
+                  'text',
+                  'AsOf',
+                ],
+                [
+                  'filter.periodStart',
+                  'Od (UTC)',
+                  'text',
+                  new Date().toISOString(),
+                ],
+                ['filter.periodEnd', 'Do (UTC)', 'optional'],
+                ...list.fields!,
+              ] satisfies Field[],
+            },
             {
               label: 'Export',
               path: '/export?columnsToExport[0].name=Name&columnsToExport[0].header=Name',
@@ -151,10 +184,8 @@ export const pages: Page[] = [
     icon: 'users',
     versions: [2, 1],
     actions: () => [
-      { ...list, role: 'Demo_Edit' },
       {
         ...list,
-        label: 'Stránkovaný seznam',
         path: '/list',
         role: 'Demo_Edit',
       },
@@ -234,7 +265,7 @@ export const pages: Page[] = [
           json({
             code: '',
             name: '',
-            accessibility: { stringValue: '' },
+            accessibility: 'Public',
             clientId: null,
           }),
         ],
@@ -315,6 +346,25 @@ export const pages: Page[] = [
 
 export function allowed(action: Action, roles: string[]) {
   return !action.role || roles.includes('Admin') || roles.includes(action.role);
+}
+
+export function clientEdit(current: Record<string, unknown>, changes: object) {
+  if (!current?.['id']) throw Error('Detail klienta není dostupný.');
+  const fields = [
+    ...client.map(([name]) => name),
+    'tradeRegisterEntry',
+    'description',
+    'contactNote',
+    'accountingSystemClientId',
+    'websiteUrl',
+    'recruitmentUrl',
+    'companyActivity',
+    'parentClientId',
+  ];
+  return {
+    ...Object.fromEntries(fields.map((key) => [key, current[key]])),
+    ...changes,
+  };
 }
 
 export function requestFor(

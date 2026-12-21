@@ -39,7 +39,7 @@ test('missing session, rejected refresh or absent token cannot authorize request
     /token/,
   );
 });
-import { pages, allowed, requestFor } from './src/actions.ts';
+import { pages, allowed, clientEdit, requestFor } from './src/actions.ts';
 
 test('controller coverage and API paths', () => {
   assert.deepEqual(
@@ -113,4 +113,45 @@ test('file names stay within the file endpoint', () => {
   const data = new FormData();
   data.set('fileName', '..');
   assert.throws(() => requestFor(pages[3], 2, pages[3].actions(2)[2], data));
+});
+
+test('client edits preserve omitted data and exclude audit fields', () => {
+  const saved = {
+    id: 2,
+    name: 'Old',
+    description: 'D',
+    contactNote: 'N',
+    accountingSystemClientId: 'A',
+    parentClientId: 3,
+    updatedBy: 'admin',
+  };
+  const body = clientEdit(saved, { name: 'New' });
+  assert.equal(body.name, 'New');
+  for (const key of [
+    'description',
+    'contactNote',
+    'accountingSystemClientId',
+    'parentClientId',
+  ])
+    assert.equal(body[key], saved[key]);
+  assert.ok(!('updatedBy' in body));
+  assert.throws(() => clientEdit(null, {}));
+});
+
+test('default list, history and codebook requests', () => {
+  for (const v of [1, 2]) assert.equal(pages[1].actions(v)[0].path, '/list');
+  const history = pages[0].actions(1).find((a) => a.path === '/history');
+  const data = new FormData();
+  for (const [key, , , value] of history.fields)
+    if (value) data.set(key, value);
+  const params = new URL(
+    requestFor(pages[0], 1, history, data).url,
+    'http://localhost',
+  ).searchParams;
+  assert.equal(params.get('filter.historyQueryType'), 'AsOf');
+  assert.ok(Date.parse(params.get('filter.periodStart')));
+  assert.equal(
+    JSON.parse(pages[4].actions(2)[2].fields[0][3]).accessibility,
+    'Public',
+  );
 });
