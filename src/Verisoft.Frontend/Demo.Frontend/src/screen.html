@@ -1,0 +1,108 @@
+<header>
+  <img src="/v-logo.svg" width="36" alt="" /><strong>Verisoft Demo</strong
+  ><span>{{username}}</span
+  ><button (click)="logout()">
+    <i class="pi pi-sign-out"></i> Odhlásit se
+  </button>
+</header>
+<div class="layout">
+  <nav aria-label="Ukázky API">
+    @for(item of pages;track item.route){
+    <a [routerLink]="['/',item.route]" routerLinkActive="active"
+      ><i [class]="'pi pi-'+item.icon"></i>{{item.title}}</a
+    >
+    }
+  </nav>
+  <main>
+    <div class="heading">
+      <h1>{{page.title}}</h1>
+      @for(v of page.versions;track v){<button
+        [class.active]="version===v"
+        (click)="selectVersion(v)"
+      >
+        V{{v}}</button
+      >}
+    </div>
+    <section>
+      <div class="tabs">
+        @for(a of actions;track a){<button
+          [class.active]="action===a"
+          (click)="select(a)"
+        >
+          {{a.label}}</button
+        >}
+      </div>
+      @for(selected of [action];track selected){
+      <form #form (submit)="$event.preventDefault();submit(form)">
+        <code
+          >{{action.method||'GET'}}
+          /api/v{{version}}/{{page.route}}{{action.path}}</code
+        >
+        @if(allowed(action,roles)){
+        <div class="fields">
+          @for(field of action.fields;track field[0]){
+          <label [class.wide]="field[2]==='json'"
+            >{{field[1]}} @if(field[2]==='json'){<textarea
+              [name]="field[0]"
+              [value]="field[3]||''"
+              rows="9"
+              required
+            ></textarea
+            >} @else if(field[2]==='file'){<input
+              type="file"
+              [name]="field[0]"
+              required
+            />} @else{<input
+              [type]="field[2]||'text'"
+              [name]="field[0]"
+              [value]="field[3]||''"
+              [required]="!field[4] && field[2]!=='optional'"
+              [min]="field[0]==='offset'||field[0]==='numberOfEmployees'?0:1"
+            />}
+          </label>
+          }
+        </div>
+        <v-button
+          [label]="busy()?'Probíhá…':action.label.includes('eznam')?'Načíst seznam':action.label"
+          [disabled]="busy()"
+          icon="pi pi-arrow-right"
+          (click)="submit(form)"
+        />
+        }@else{
+        <p role="alert">Tato akce vyžaduje roli {{action.role}} nebo Admin.</p>
+        }
+      </form>
+      }
+    </section>
+    @if(error()){
+    <pre role="alert">{{error()}}</pre>
+    } @if(status()){
+    <section class="response">
+      <strong role="status">{{status()}}</strong> @if(rows().length){
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              @for(key of columns;track key){
+              <th>{{key}}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for(row of rows();track $index){
+            <tr>
+              @for(key of columns;track key){
+              <td>{{display(row[key])}}</td>
+              }
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @if(result()){
+      <pre>{{result()}}</pre>
+      }
+    </section>
+    }
+  </main>
+</div>

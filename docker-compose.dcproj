@@ -11,5 +11,8 @@
     </None>
     <None Include="docker-compose.yml" />
     <None Include=".dockerignore" />
+    <None Include="deploy/keycloak/verisoft-realm.json" />
+    <None Include="deploy/keycloak/init_keys.sh" />
+    <None Include="deploy/keycloak/register_service.py" />
   </ItemGroup>
 </Project>

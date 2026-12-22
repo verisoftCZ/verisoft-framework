@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": [], "outDir": "../dist/demo-ts" },
+  "files": ["src/main.ts"],
+  "include": ["../src/**/*.d.ts"]
+}

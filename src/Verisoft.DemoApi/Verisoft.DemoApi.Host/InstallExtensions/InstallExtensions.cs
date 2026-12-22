@@ -61,6 +61,8 @@ public static class InstallExtensions
             },
             swaggerOptions: options =>
             {
+                options.SwaggerGeneratorOptions.SecuritySchemes["Bearer"].Description =
+                    "Access token issued by Keycloak for demo-api.";
                 options.SchemaFilter<NullableObjectSchemaFilter>("Verisoft");
                 options.MapCodebookRecordsFromAssemblies(typeof(Accessibility).Assembly);
             },
@@ -79,7 +81,7 @@ public static class InstallExtensions
         RegisterServices(serviceCollection);
         RegisterDatabase(serviceCollection);
         RegisterRepositories(serviceCollection);
-        RegisterAuthentication(serviceCollection, configuration);
+        RegisterAuthentication(serviceCollection);
         RegisterConfigurationStorage(serviceCollection);
         RegisterMapper(serviceCollection);
         RegisterMonitoring(serviceCollection, configuration);
@@ -148,7 +150,7 @@ public static class InstallExtensions
         serviceCollection.AddScoped<ITypeMapper, TypeMapper>();
     }
 
-    private static void RegisterAuthentication(IServiceCollection serviceCollection, IConfiguration configuration)
+    private static void RegisterAuthentication(IServiceCollection serviceCollection)
     {
         serviceCollection.AddAuthorization(c =>
         {
@@ -157,8 +159,6 @@ public static class InstallExtensions
                 .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme).Build();
         });
 
-        serviceCollection.AddVerisoftAuth(c => { c.Secret = configuration.GetValue<string>("apiSecret")!; });
-        serviceCollection.AddScoped<ITokenService, TokenService>();
         serviceCollection.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
         serviceCollection.AddSingleton<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
     }
@@ -188,6 +188,7 @@ public static class InstallExtensions
         serviceCollection.TryAddScoped<IIdentityService, IdentityService>();
         serviceCollection.TryAddScoped<IDemoPdfService, DemoPdfService>();
         serviceCollection.TryAddScoped<IPermissionService, PermissionService>();
+        serviceCollection.AddHttpContextAccessor();
         serviceCollection.TryAddScoped<IUserContext, HttpUserContext>();
         serviceCollection.TryAddScoped(typeof(IExportService<>), typeof(ExportService<>));
         serviceCollection.TryAddScoped<ICodebookParentService, CodebookParentService>();
