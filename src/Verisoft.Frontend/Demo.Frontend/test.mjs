@@ -94,6 +94,16 @@ test('versioned bulk and query requests', () => {
     '/api/v1/Pdf?pdfData=A+%26+B',
   );
 });
+test('document upload requires edit or admin in both API versions', () => {
+  const documents = pages.find((page) => page.route === 'Document');
+  for (const version of documents.versions) {
+    const upload = documents.actions(version).find((a) => a.method === 'POST');
+    assert.equal(allowed(upload, ['Demo_Read']), false);
+    assert.equal(allowed(upload, ['Demo_Edit']), true);
+    assert.equal(allowed(upload, ['Admin']), true);
+  }
+});
+
 test('multipart document update keeps ID in path', () => {
   const data = new FormData();
   data.set('id', '9');

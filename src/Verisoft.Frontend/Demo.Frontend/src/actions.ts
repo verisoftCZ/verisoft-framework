@@ -220,6 +220,7 @@ export const pages: Page[] = [
       },
       {
         ...create,
+        role: 'Demo_Edit',
         fields: [
           ['clientId', 'ID klienta', 'number'],
           ['contractId', 'ID smlouvy', 'number'],

@@ -112,10 +112,12 @@ services:
       context: ./src/Verisoft.Frontend
       dockerfile: Demo.Frontend/Dockerfile
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
     depends_on:
-      - api
-      - keycloak
+      api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
   codebookapi:
     image: ${DOCKER_REGISTRY:-}verisoft/verisoft_framework/codebookapi
