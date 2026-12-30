@@ -10,11 +10,12 @@ docker compose up --build
 
 První start stahuje obrazy, sestavuje aplikace a inicializuje závislosti.
 Stav a chyby zkontrolujte pomocí `docker compose ps` a
-`docker compose logs api keycloak frontend`.
+`docker compose logs router api keycloak frontend demo-frontend service-key-register`.
 
 ## Adresy a přihlášení
 
-- Demo.Frontend: http://localhost:4200
+- Dokumentace komponent: http://localhost/
+- Demo.Frontend: http://localhost/demo/
 - Veřejný Keycloak issuer: `http://localhost:8080/realms/verisoft`
 - Interní realm pro API: `http://keycloak:8080/realms/verisoft`
 
@@ -23,9 +24,32 @@ Používejte `localhost`, aby odpovídaly issuer a redirect URI veřejného klie
 pro všechny lokální účty `Demo1234!`. Frontend používá Authorization Code
 s PKCE S256 bez klientského secretu.
 
-Nginx frontendu předává `/api` do služby `api` se zachováním celé cesty,
-včetně `/api` a verze endpointu. Prohlížeč volá API přes stejný origin
-`localhost:4200`; interní jméno `api` není adresa pro prohlížeč.
+### Směrování v Docker Compose
+
+```text
+                         localhost:80
+                              |
+                         Nginx router
+                              |
+       +--------------+-------+-------+------------------+
+       |              |               |                  |
+       /            /demo/          /api/         /api/codebook/
+       |              |               |                  |
+  frontend:80   demo-frontend:80    api:80         codebookapi:80
+  dokumentace   ukázková aplikace   Demo API       číselníky
+```
+
+Router publikuje port 80 na adrese `127.0.0.1`. Z dokumentace přejdete do
+aplikace odkazem **Demo aplikace**. Router přesměruje `/demo` na `/demo/`
+a před předáním požadavku do kontejneru odstraní prefix `/demo/`.
+Angular používá v Dockeru základní cestu `/demo/`, takže i obnovení stránky
+http://localhost/demo/Client načte demo. Obě aplikace volají API přes
+`/api/` na stejném hostiteli. Router zachová celou cestu požadavku.
+
+Keycloak běží samostatně na portu 8080. Při startu služba
+`service-key-register` doplní povolené adresy pro přihlášení a odhlášení
+i do existujícího klienta `demo-frontend`. Port 4200 zůstává pro lokální
+vývoj Angularu mimo Docker Compose.
 
 Backend používá prostředí `DevelopmentDocker`, SQL Server, RabbitMQ,
 Azure Key Vault emulator a Azurite. Key Vault nadále poskytuje aplikační

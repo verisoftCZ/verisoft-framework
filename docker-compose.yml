@@ -111,9 +111,9 @@ services:
     build:
       context: ./src/Verisoft.Frontend
       dockerfile: Demo.Frontend/Dockerfile
-    ports:
-      - "127.0.0.1:4200:80"
     depends_on:
+      service-key-register:
+        condition: service_completed_successfully
       api:
         condition: service_healthy
       keycloak:
@@ -235,11 +235,12 @@ services:
        context: ./deploy/router
        dockerfile: Dockerfile
      ports:
-       - 80:80
+       - "127.0.0.1:80:80"
      depends_on:
        - api
        - codebookapi
        - frontend
+       - demo-frontend
 
   rabbitmq:
       image: rabbitmq:management

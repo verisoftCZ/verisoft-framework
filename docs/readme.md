@@ -40,7 +40,7 @@ Z kořene repozitáře lze spustit integrované prostředí:
 docker compose up --build
 ```
 
-Frontend otevřete na http://localhost:4200. Účty admin, editor a reader mají
+Frontend otevřete na http://localhost/demo/ (dokumentace komponent na http://localhost/). Účty admin, editor a reader mají
 lokální heslo Demo1234!. Viz [lokální prostředí](backend/04-Infrastruktura/Kontejnerizace-a-lokální-prostředí.md)
 a [migrace autentizace](backend/02-API/Autentizace-a-autorizace.md).
 

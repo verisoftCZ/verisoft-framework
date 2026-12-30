@@ -7,7 +7,7 @@ Z kořene repozitáře spusťte:
 docker compose up --build
 ```
 
-Otevřete http://localhost:4200. Účty `admin`, `editor` a `reader` mají pro
+Otevřete http://localhost/demo/ (dokumentace komponent na http://localhost/). Účty `admin`, `editor` a `reader` mají pro
 lokální vývoj heslo `Demo1234!`. Přihlášení probíhá přes Keycloak na
 http://localhost:8080/realms/verisoft.
 

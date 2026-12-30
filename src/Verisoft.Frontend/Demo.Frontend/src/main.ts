@@ -33,7 +33,7 @@ const session = new Keycloak({
   realm: 'verisoft',
   clientId: 'demo-frontend',
 });
-const home = location.origin + '/';
+const home = document.baseURI;
 const loginError = signal('');
 async function token() {
   try {
@@ -56,7 +56,7 @@ class Root {}
   imports: [ButtonComponent],
   template: ` <main class="welcome">
     <section>
-      <img src="/v-logo.svg" alt="" width="62" />
+      <img src="v-logo.svg" alt="" width="62" />
       <h1>Verisoft Demo</h1>
       <p>Pro přístup k ukázkám API se přihlaste pomocí účtu Keycloak.</p>
       @if (error()) {
@@ -243,7 +243,7 @@ async function start() {
       flow: 'standard',
       pkceMethod: 'S256',
       checkLoginIframe: false,
-      onLoad: location.pathname === '/' ? undefined : 'check-sso',
+      onLoad: location.pathname === new URL(home).pathname ? undefined : 'check-sso',
     });
   } catch {
     loginError.set('Ověření pomocí Keycloak se nezdařilo.');

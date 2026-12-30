@@ -82,6 +82,11 @@ class RealmContract(unittest.TestCase):
         for origin in ("http://localhost:4200", "http://127.0.0.1:4200"):
             self.assertIn(origin, FRONTEND["webOrigins"])
             self.assertIn(origin + "/*", FRONTEND["redirectUris"])
+        for origin in ("http://localhost", "http://127.0.0.1"):
+            self.assertIn(origin, FRONTEND["webOrigins"])
+            self.assertIn(origin + "/demo/*", FRONTEND["redirectUris"])
+            self.assertNotIn(origin + "/*", FRONTEND["redirectUris"])
+            self.assertIn(origin + "/demo/*", FRONTEND["attributes"]["post.logout.redirect.uris"].split("##"))
         audience, = [m for m in FRONTEND["protocolMappers"]
                      if m["protocolMapper"] == "oidc-audience-mapper"]
         self.assertEqual(audience["config"]["included.custom.audience"], "demo-api")

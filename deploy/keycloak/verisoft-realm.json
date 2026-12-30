@@ -40,16 +40,20 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
+        "http://localhost/demo/*",
         "http://localhost:4200/*",
+        "http://127.0.0.1/demo/*",
         "http://127.0.0.1:4200/*"
       ],
       "webOrigins": [
+        "http://localhost",
         "http://localhost:4200",
+        "http://127.0.0.1",
         "http://127.0.0.1:4200"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:4200/*##http://127.0.0.1:4200/*"
+        "post.logout.redirect.uris": "http://localhost/demo/*##http://127.0.0.1/demo/*##http://localhost:4200/*##http://127.0.0.1:4200/*"
       },
       "protocolMappers": [
         {

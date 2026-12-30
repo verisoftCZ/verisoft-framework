@@ -1,4 +1,4 @@
-"""Idempotently register only the service client, including on existing realms."""
+"""Idempotently register the service client and update demo URLs, including on existing realms."""
 import json
 import os
 from pathlib import Path
@@ -32,6 +32,23 @@ def main():
     client["attributes"]["jwt.credential.kid"] = "demo-import-key"
     client["attributes"]["jwt.credential.public.key"] = "".join(public.splitlines()[1:-1])
     path = "/admin/realms/verisoft/clients"
+    # Realm import skips existing realms. Preserve local settings and add missing URLs.
+    frontend = next(c for c in realm["clients"] if c["clientId"] == "demo-frontend")
+    current, = request(path + "?clientId=demo-frontend", token=token)
+    updates = {}
+    for field in ("webOrigins", "redirectUris"):
+        values = current.get(field, [])
+        if not set(frontend[field]).issubset(values):
+            updates[field] = sorted(set(values).union(frontend[field]))
+    logout = "post.logout.redirect.uris"
+    attrs = current.get("attributes", {})
+    urls = set(attrs.get(logout, "").split("##")) - {""}
+    required = set(frontend["attributes"][logout].split("##"))
+    if not required.issubset(urls):
+        updates["attributes"] = {**attrs, logout: "##".join(sorted(urls | required))}
+    if updates:
+        request(path + "/" + current["id"], updates, "PUT", token)
+
     existing = request(path + "?clientId=demo-import-service", token=token)
     if existing:
         request(path + "/" + existing[0]["id"], client, "PUT", token)
