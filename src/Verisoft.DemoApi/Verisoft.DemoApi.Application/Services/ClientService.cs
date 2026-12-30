@@ -23,33 +23,6 @@ public class ClientService(
 
     public async Task<PagedData<ClientListItem>> GetClientListAsync(FilteredRequest<ClientFilter> request) => await GetListAsync(request);
 
-    public async Task<BusinessActionResult<ClientListData>> GetClientHistoryListAsync(FilteredRequest<ClientHistoryFilter> request)
-    {
-        var clientSpecification = TypeMapper.Map<ClientSpecification>(request.Filter!);
-        var filter = clientSpecification.SatisfiedBy();
-        var historyFilters = new HistoryFilters(request.Filter!.HistoryQueryType, request.Filter?.PeriodStart, request.Filter?.PeriodEnd);
-        try
-        {
-            var items = await clientRepository.GetPagedHistoryAsync<ClientSort>(
-                request.Offset,
-                request.Limit,
-                filter,
-                request.ParsedSorts,
-                historyFilters);
-            var mappedClientData = TypeMapper.Map<ClientListItem>(items.Items);
-
-            return new ClientListData
-            {
-                Total = items.Count,
-                Data = mappedClientData,
-            };
-        }
-        catch (ArgumentException ex)
-        {
-            return ErrorFactory.BadRequest(ex.Message);
-        }
-    }
-
     public async Task<BusinessActionResult> RemoveClientAsync(int id) => await RemoveAsync(id);
 
     public async Task<BusinessActionResult<Client>> UpdateClientAsync(ClientEditModel clientEditModel, int id) => await UpdateAsync(id, clientEditModel);
