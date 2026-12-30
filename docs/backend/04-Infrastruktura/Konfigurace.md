@@ -1,5 +1,9 @@
 # Appsettings
 
+Sekce Keycloak slouží pro přihlášení Demo. Sekce AzureAd níže zůstává pro
+přístup ke Key Vault; migrace přihlášení tuto infrastrukturu neodstraňuje.
+Viz [autentizace](../02-API/Autentizace-a-autorizace.md).
+
 Konfiguraci načítáme z `appsettings.json` a odpovídajícího souboru prostředí
 `appsettings.{Environment}.json`. V aktuálním Demo API jsou použity zejména
 `DevelopmentDocker`, `DEV` a `DEVExternal`.
@@ -24,7 +28,7 @@ obecné appsetitngs:
     "JobTwoSettings": "0 1 * * *"
   },
   "AllowedHosts": "*",
-  "apiSecret": "KEY_TO_DECODE_JWT_TOKEN"
+  "Keycloak": { "Authority": "http://localhost:8080/realms/verisoft", "Audience": "demo-api" }
 }
 ```
 

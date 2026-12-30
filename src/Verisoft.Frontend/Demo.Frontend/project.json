@@ -1,0 +1,45 @@
+{
+  "name": "Demo.Frontend",
+  "projectType": "application",
+  "sourceRoot": "Demo.Frontend/src",
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/demo",
+        "index": "Demo.Frontend/src/index.html",
+        "browser": "Demo.Frontend/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "Demo.Frontend/tsconfig.json",
+        "styles": [
+          "node_modules/primeicons/primeicons.css",
+          "Demo.Frontend/src/styles.css"
+        ],
+        "assets": [
+          {
+            "glob": "v-logo.svg",
+            "input": "src/libs/ui-primeng/assets/icons/complex",
+            "output": "/"
+          }
+        ],
+        "outputHashing": "all"
+      }
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "continuous": true,
+      "options": {
+        "buildTarget": "Demo.Frontend:build",
+        "proxyConfig": "Demo.Frontend/proxy.json",
+        "port": 4200
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --experimental-strip-types --test Demo.Frontend/test.mjs"
+      }
+    }
+  }
+}

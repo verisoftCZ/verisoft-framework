@@ -32,7 +32,7 @@
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.ApplicationInsights\Verisoft.Core.ApplicationInsights.csproj" />
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.AspNet.Concurency\Verisoft.Core.AspNet.Concurency.csproj" />
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.AspNet\Verisoft.Core.AspNet.csproj" />
-		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.Authentication.MicrosoftIdentity\Verisoft.Core.Authentication.MicrosoftIdentity.csproj" />
+		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.Keycloak\Verisoft.Core.Keycloak.csproj" />
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.Authentication.Permissions\Verisoft.Core.Authentication.Permissions.csproj" />
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.HangFire\Verisoft.Core.HangFire.csproj" />
 		<ProjectReference Include="..\..\Verisoft.Core\Verisoft.Core.KeyVault\Verisoft.Core.KeyVault.csproj" />

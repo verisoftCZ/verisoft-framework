@@ -49,6 +49,7 @@ public class DocumentController(IDocumentService documentService) : ControllerBa
     }
 
     [HttpPost]
+    [Authorize(Roles = $"{Roles.DemoEdit},{Roles.Admin}")]
     [ProducesResponseType<Document>(StatusCodes.Status200OK)]
     [ProducesResponseType<BadRequestResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<UnprocessableEntity>(StatusCodes.Status422UnprocessableEntity)]

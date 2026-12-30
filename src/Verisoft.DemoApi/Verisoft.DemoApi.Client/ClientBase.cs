@@ -10,6 +10,12 @@ public class ClientBase(IClientSettings settings)
     {
         await Task.Yield();
 
+        token.ThrowIfCancellationRequested();
+        if (settings is IHttpClientFactorySettings factorySettings)
+        {
+            return factorySettings.CreateHttpClient();
+        }
+
         if (settings.ServiceUrl == null)
         {
             throw new InvalidOperationException("Service url address is not set.");

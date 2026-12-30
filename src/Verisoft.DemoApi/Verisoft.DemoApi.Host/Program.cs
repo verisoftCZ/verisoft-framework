@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
 using Verisoft.Core.AspNet.Concurency.Extensions;
-using Verisoft.Core.Authentication.MicrosoftIdentity.Extensions;
 using Verisoft.Core.Codebooks.Common.Converters;
 using Verisoft.Core.Codebooks.Common.InstallExtensions;
 using Verisoft.Core.Codebooks.Common.InstallExtensions.CodebookRegistration;
 using Verisoft.Core.Codebooks.Common.ModelBinders;
 using Verisoft.Core.HangFire;
+using Verisoft.Core.Keycloak.Extensions;
 using Verisoft.Core.KeyVault;
 using Verisoft.Core.OpenApi.OpenApi;
 using Verisoft.DemoApi.Common.Entities;
@@ -29,7 +29,7 @@ builder.Services.AddControllers(options =>
 builder.Services.AddCodebooksForConsumer(CodebookDiscovery.DiscoverFromAssembly(typeof(CodebookParentEntity).Assembly));
 builder.Services.AddOpenApiSpecification();
 builder.Services.AddConcurency<IDemoApiDbContext>();
-builder.Services.AddVerisoftIdentity();
+builder.Services.AddVerisoftKeycloak(builder.Configuration);
 builder.Services.AddDemoApi(builder.Configuration);
 if (builder.Configuration.GetValue<bool?>("Pdf:DownloadBrowser") == true)
 {
@@ -41,7 +41,6 @@ if (builder.Configuration.GetValue<bool?>("Pdf:DownloadBrowser") == true)
 var app = builder.Build();
 app.Logger.LogInformation("Starting Demo API in {EnvironmentName}", app.Environment.EnvironmentName);
 
-app.UseVerisoftIdentity();
 app.UsePathBase("/api");
 app.UseDemoApi(builder.Configuration);
 app.UseRouting();

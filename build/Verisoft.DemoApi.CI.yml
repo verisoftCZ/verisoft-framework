@@ -22,6 +22,12 @@ steps:
   inputs:
     version: $(netCoreSdkVersion)
 
+- task: UseDotNet@2
+  displayName: 'Install .NET 8 runtime for net8.0 tests'
+  inputs:
+    packageType: 'runtime'
+    version: '8.x'
+
 - task: NuGetToolInstaller@1
 
 - task: DotNetCoreCLI@2

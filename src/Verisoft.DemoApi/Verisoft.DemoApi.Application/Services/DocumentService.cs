@@ -42,7 +42,7 @@ public class DocumentService(
 
     public async Task<IEnumerable<Document>?> GetDocumentsAsync(FilteredRequest<DocumentFilter> request)
     {
-        var documentSpecification = typeMapper.Map<DocumentSpecification>(request.Filter);
+        var documentSpecification = typeMapper.Map<DocumentSpecification>(request.Filter ?? new DocumentFilter());
         var filter = documentSpecification?.SatisfiedBy();
         if (filter is not null)
         {

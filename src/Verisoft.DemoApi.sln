@@ -27,7 +27,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.TypeMapper", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.Data", "Verisoft.Core\Verisoft.Core.Data\Verisoft.Core.Data.csproj", "{2ACF9B32-915D-4DDE-9BFA-7ED452D77548}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.Authentication.MicrosoftIdentity", "Verisoft.Core\Verisoft.Core.Authentication.MicrosoftIdentity\Verisoft.Core.Authentication.MicrosoftIdentity.csproj", "{032CC7A2-1609-4B3B-88BC-D4D3E928F2F5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.Keycloak", "Verisoft.Core\Verisoft.Core.Keycloak\Verisoft.Core.Keycloak.csproj", "{032CC7A2-1609-4B3B-88BC-D4D3E928F2F5}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.AspNet.Concurency", "Verisoft.Core\Verisoft.Core.AspNet.Concurency\Verisoft.Core.AspNet.Concurency.csproj", "{7E228182-11DA-4359-974F-44D41AEA472F}"
 EndProject
@@ -75,6 +75,12 @@ Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "..\docker
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Verisoft.Core.ConfigurationStorage", "Verisoft.Core\Verisoft.Core.ConfigurationStorage\Verisoft.Core.ConfigurationStorage.csproj", "{F4EB59EA-57B6-49E5-9094-B79511D51522}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Verisoft.DemoApi", "Verisoft.DemoApi", "{B14CEDF9-9E54-C20C-C3A2-80F69CD26D61}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Verisoft.DemoApi.Worker", "Verisoft.DemoApi\Verisoft.DemoApi.Worker\Verisoft.DemoApi.Worker.csproj", "{EB637200-3B10-4018-9507-EAB04FF19C89}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Verisoft.Core", "Verisoft.Core", "{E0A70A38-0136-CD4E-E253-BAA735A69999}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,10 +91,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E71F52A5-D29A-422D-B78F-A78AE2EAC28A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E71F52A5-D29A-422D-B78F-A78AE2EAC28A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E71F52A5-D29A-422D-B78F-A78AE2EAC28A}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -493,12 +495,27 @@ Global
 		{F727DB06-D361-4C67-8364-64DE78C47E1E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{F727DB06-D361-4C67-8364-64DE78C47E1E}.Release|x64.ActiveCfg = Release|x64
 		{F727DB06-D361-4C67-8364-64DE78C47E1E}.Release|x86.ActiveCfg = Release|x86
+		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4EB59EA-57B6-49E5-9094-B79511D51522}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|x64.Build.0 = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Debug|x86.Build.0 = Debug|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|x64.ActiveCfg = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|x64.Build.0 = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|x86.ActiveCfg = Release|Any CPU
+		{EB637200-3B10-4018-9507-EAB04FF19C89}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{F4EB59EA-57B6-49E5-9094-B79511D51522} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
 		{7297575C-C31C-4EE1-8E53-7DBD2E2A7669} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
 		{FA3FCDB4-5BC8-46ED-B94D-4B31AE9060F1} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
 		{3820865E-D44A-480D-BC65-B67D90FA14F1} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
@@ -525,6 +542,8 @@ Global
 		{7861B9DE-EBDF-DC24-CCB3-B5E366B48374} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
 		{73574710-737C-D44E-C23C-A9C08CAD3E5E} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
 		{C94E4607-1D85-48E9-9B0A-A01ABB5E62AD} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
+		{F4EB59EA-57B6-49E5-9094-B79511D51522} = {763F8B59-7A79-4FEC-A1FB-23FC0D56E5DD}
+		{EB637200-3B10-4018-9507-EAB04FF19C89} = {B14CEDF9-9E54-C20C-C3A2-80F69CD26D61}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {098BC745-6546-49BC-A70C-7C36AAAAB2F6}
