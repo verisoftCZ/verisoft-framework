@@ -17,8 +17,6 @@ public interface IClientService : ICrudService<Client, ClientEditModel, ClientEd
 
     Task<PagedData<ClientProjectionExample>> GetClientsProjectedAsync(FilteredRequest<ClientFilter> request);
 
-    Task<BusinessActionResult<ClientListData>> GetClientHistoryListAsync(FilteredRequest<ClientHistoryFilter> request);
-
     Task<BusinessActionResult<Client>> AddClientAsync(ClientEditModel clientEditModel);
 
     Task<BusinessActionResult<Client>> UpdateClientAsync(ClientEditModel clientEditModel, int id);

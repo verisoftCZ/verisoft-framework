@@ -3,7 +3,7 @@ using Verisoft.DemoApi.Common.Entities;
 
 namespace Verisoft.DemoApi.Common.Repositories;
 
-public interface IClientRepository : IHistoryRepository<ClientEntity, int>
+public interface IClientRepository : IRepository<ClientEntity, int>
 {
     Task<ClientEntity?> FindByTradeIdAsync(string tradeId, CancellationToken cancellationToken);
 

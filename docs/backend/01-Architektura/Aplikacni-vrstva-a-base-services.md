@@ -90,7 +90,7 @@ public class ClientService(
   TCreateModel, TEditModel, TListItem, TFilter, TSpecification, TSort,
   TEntity, TKey`. Pokud create a edit model sdílí stejné DTO (jak je tomu u
   `Client`), použije se stejný typ na obou pozicích.
-- Vlastní veřejné metody služby (`AddClientAsync`, `GetClientHistoryListAsync`
+- Vlastní veřejné metody služby (`AddClientAsync`, `GetClientListAsync`
   apod.) tvoří konkrétní `IClientService` – to je interface, který
   controller skutečně injektuje (ne generický `ICrudService<...>` přímo).
 - Konkrétní repozitář (`IClientRepository`) se injektuje přes konstruktor a

@@ -1,4 +1,4 @@
-#Užití
+# Užití
 **do databáze se přistupuje výhradně přes repozitáře**
 
 Repozitář (`Verisoft.Core.Common.Store.IRepository<TEntity, TKey>`) poskytuje
@@ -32,8 +32,7 @@ v základu většinu potřebných metod, které lze i overridnout:
 
 - **Remove**(TEntity entity) / **RemoveRange**(IEnumerable<TEntity> entities) - smazání záznamu/záznamů (soft delete, viz [Databáze](../Databaze.md))
 
------------------------
-----------------------
+## Uložení změn
 Transakci potvrdím pomocí metody `Commit()`/`CommitAsync()` na `UnitOfWork`
 jakéhokoliv repozitáře (metoda volá `SaveChanges`/`SaveChangesAsync` na celém
 `DbContext`, tedy commit dělám pro celý `DbContext`, ne jen pro jeden
@@ -92,15 +91,7 @@ List endpointy používají `FilteredRequest<TFilter>`. Objekt obsahuje:
 `Sort` se při čtení převede na jeden prvek `Sorts`. Vlastnost
 `ParsedSorts` následně textové hodnoty rozparsuje na `SortDefinition`:
 
-```csharp
-public class FilteredRequest<ClientFilter>
-{
-    public int Offset { get; set; }
-    public int Limit { get; set; }
-    public ClientFilter? Filter { get; set; }
-    public List<string>? Sorts { get; set; }
-}
-```
+[Definice FilteredRequest<TFilter>](../../../../src/Verisoft.Core/Verisoft.Core.Contracts/FilteredRequest.cs) určuje také výchozí hodnoty a validaci.
 
 Příklad query stringu může vypadat takto:
 
@@ -181,108 +172,6 @@ var (items, count) = await clientRepository.GetPagedSortAsync<ClientSort>(
     request.ParsedSorts);
 ```
 
-### Přímý expression filtr
+Celkový počet před stránkováním je už v `count`. Další volání `GetCountAsync` není potřeba.
 
-Do repository lze vložit i libovolnou expression, která se váže k entitě,
-kterou repository vrací:
-
-``` csharp
-public async Task<ClientListData> GetClientListAsync(Verisoft.Core.Contracts.FilteredRequest<ClientFilter> request)
-{
-    var clientSpecification = typeMapper.Map<ClientSpecification>(request.Filter) ?? new();
-    var filter = clientSpecification.SatisfiedBy();
-    var totalItems = await clientRepository.GetCountAsync(filter);
-    var items = await clientRepository.GetPagedSortAsync<ClientSort>(
-        request.Offset,
-        request.Limit,
-        filter,
-        request.ParsedSorts);
-    var mappedClientData = typeMapper.Map<ClientListItem>(items);
-
-    return new ClientListData()
-    {
-        Total = totalItems,
-        Data = mappedClientData,
-    };
-}
-```
-Filtr pomocí TypeMapper přemapuji na Specification nad kterou následně zavolám SatisfiedBy() metodu, která mi vrátí expression.
-Příklad Specification:
-
-
-``` csharp
-public class ClientSpecification : ISpecification<ClientEntity>
-{
-    public string[] Name { get; set; }
-
-    public string[] TradeId { get; set; }
-
-    public string[] VatId { get; set; }
-
-    public string[] Representative { get; set; }
-
-    public string[] TradeRegisterEntry { get; set; }
-
-    public string[] AccountingSystemClientId { get; set; }
-
-    public string[] CompanyActivity { get; set; }
-
-    public Countries[] TaxDomicile { get; set; }
-
-    public string SearchField { get; set; }
-
-    public Expression<Func<ClientEntity, bool>> SatisfiedBy()
-    {
-        Specification<ClientEntity> specification = new TrueSpecification<ClientEntity>();
-        if (SearchField.HasValue<string>())
-        {
-            var nameSpecification = new DirectSpecification<ClientEntity>(c => c.Name.Contains(SearchField));
-            var tradeIdSpecification = new DirectSpecification<ClientEntity>(c => c.TradeId.Contains(SearchField));
-            var representativeSpecification = new DirectSpecification<ClientEntity>(c => c.Representative.Contains(SearchField));
-            specification = SpecificationExtender.OrAll(nameSpecification, tradeIdSpecification, representativeSpecification);
-        }
-
-        if (Name.HasValue())
-        {
-            specification = specification.BuildOrSpecification(Name, searchValue => (entity) => entity.Name.Contains(searchValue));
-        }
-
-        if (TradeId.HasValue())
-        {
-            specification = specification.BuildOrSpecification(TradeId, searchValue => (entity) => entity.TradeId.Contains(searchValue));
-        }
-
-        if (VatId.HasValue())
-        {
-            specification = specification.BuildOrSpecification(VatId, searchValue => (entity) => entity.VatId.Contains(searchValue));
-        }
-
-        if (Representative.HasValue())
-        {
-            specification = specification.BuildOrSpecification(Representative, searchValue => (entity) => entity.Representative.Contains(searchValue));
-        }
-
-        if (TradeRegisterEntry.HasValue())
-        {
-            specification = specification.BuildOrSpecification(TradeRegisterEntry, searchValue => (entity) => entity.TradeRegisterEntry.Contains(searchValue));
-        }
-
-        if (AccountingSystemClientId.HasValue())
-        {
-            specification = specification.BuildOrSpecification(AccountingSystemClientId, searchValue => (entity) => entity.AccountingSystemClientId.Contains(searchValue));
-        }
-
-        if (CompanyActivity.HasValue())
-        {
-            specification = specification.BuildOrSpecification(CompanyActivity, searchValue => (entity) => entity.CompanyActivity.Contains(searchValue));
-        }
-
-        if (TaxDomicile.HasValue())
-        {
-            specification = specification.BuildOrSpecification(TaxDomicile, searchValue => (entity) => entity.TaxDomicile == searchValue);
-        }
-
-        return specification.SatisfiedBy();
-    }
-}
-```
+Viz [ClientSpecification](../../../../src/Verisoft.DemoApi/Verisoft.DemoApi.Common/Specifications/ClientSpecification.cs) a [ClientService](../../../../src/Verisoft.DemoApi/Verisoft.DemoApi.Application/Services/ClientService.cs).

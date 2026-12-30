@@ -45,16 +45,6 @@ public class ClientController(IClientService clientService, IClientExportService
     }
 
     [HttpGet]
-    [Route("history")]
-    [HasPermission(DemoApiPermissions.ReadClient)]
-    [ProducesResponseType<ClientListData>(StatusCodes.Status200OK)]
-    [ProducesResponseType<BusinessActionResult<ClientListData>>(StatusCodes.Status400BadRequest)]
-    public async Task<BusinessActionResult<ClientListData>> GetClientHistoryListAsync([FromQuery] FilteredRequest<ClientHistoryFilter> request)
-    {
-        return await clientService.GetClientHistoryListAsync(request);
-    }
-
-    [HttpGet]
     [Route("export")]
     [HasPermission(DemoApiPermissions.ReadClient)]
     [ProducesResponseType<FileStreamResult>(StatusCodes.Status200OK)]
